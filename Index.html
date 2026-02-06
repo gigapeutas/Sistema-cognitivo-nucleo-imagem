@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ConSySencI.A — Sistema Cognitivo | Núcleo de Imagem (IA)</title>
+  <meta name="description" content="Sistema Cognitivo — Núcleo de Imagem (IA). Conversão de texto validado em visual institucional com menu por finalidade, seções retráteis e gerador de prompts visuais."/>
+  <meta name="theme-color" content="#070A12"/>
+
+  <style>
+    :root{
+      --bg:#050812;
+      --panel:rgba(7,10,18,.78);
+      --panel2:rgba(0,0,0,.20);
+      --text:rgba(240,255,250,.92);
+      --muted:rgba(240,255,250,.72);
+      --line:rgba(255,255,255,.08);
+      --neon:rgba(0,255,140,1);
+      --neonSoft:rgba(0,255,140,.18);
+      --neonSoft2:rgba(0,255,140,.06);
+      --shadow:0 18px 60px rgba(0,0,0,.55);
+      --radius:16px;
+      --radius2:14px;
+      --max:1100px;
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(900px 520px at 12% 8%, rgba(0,255,140,.10), transparent 55%),
+        radial-gradient(900px 520px at 88% 16%, rgba(0,160,255,.08), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    a{ color:inherit; text-decoration:none; }
+    .wrap{ max-width: var(--max); margin:0 auto; padding: 0 14px; }
+
+    /* NAV sticky */
+    .cs-nav{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: rgba(5, 8, 18, .78);
+      border-bottom: 1px solid var(--neonSoft);
+    }
+    .cs-nav__inner{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cs-nav__brand{
+      font-weight: 800;
+      letter-spacing: .6px;
+      opacity: .95;
+      white-space: nowrap;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: rgba(0,255,140,.75);
+      box-shadow: 0 0 18px rgba(0,255,140,.35);
+      flex:0 0 auto;
+    }
+    .cs-nav__chips{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .chip{
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,255,140,.18);
+      background: rgba(0,255,140,.06);
+      color: rgba(230,255,245,.92);
+      font-size: 12px;
+      line-height: 1;
+      transition: .15s ease;
+    }
+    .chip:hover{ background: rgba(0,255,140,.10); transform: translateY(-1px); }
+
+    /* HERO */
+    .topHero{ padding: 22px 0 12px 0; }
+    .kicker{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--neonSoft);
+      background: var(--neonSoft2);
+      color: rgba(230,255,245,.92);
+      font-size:12px;
+    }
+    .h1{
+      margin: 14px 0 6px 0;
+      font-size: 20px;
+      letter-spacing:.2px;
+      font-weight: 900;
+    }
+    .sub{
+      margin: 0 0 16px 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 920px;
+    }
+    .ruleBar{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(0,255,140,.12);
+      background: rgba(0,255,140,.05);
+      font-size: 12px;
+      color: rgba(240,255,250,.78);
+    }
+    .ruleBar b{ color: rgba(240,255,250,.92); }
+
+    /* Sections + details */
+    .cs-section{ max-width: var(--max); margin: 18px auto; padding: 0 14px; }
+    .cs-details{
+      border: 1px solid rgba(0,255,140,.14);
+      border-radius: var(--radius);
+      background: rgba(7, 10, 18, .75);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .cs-summary{
+      cursor:pointer;
+      list-style:none;
+      padding: 14px 14px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content: space-between;
+      user-select:none;
+    }
+    .cs-summary::-webkit-details-marker{ display:none; }
+    .cs-summary__title{
+      font-weight: 900;
+      font-size: 14px;
+      color: rgba(240,255,250,.95);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .badge{
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      color: rgba(240,255,250,.82);
+      font-weight: 800;
+    }
+    .cs-summary__meta{
+      font-size: 12px;
+      opacity: .78;
+      white-space: nowrap;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .chev{
+      width: 26px;height: 26px;border-radius: 10px;
+      display:inline-flex;align-items:center;justify-content:center;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      transition:.15s ease;
+      font-weight: 900;
+    }
+    details[open] .chev{ transform: rotate(180deg); }
+
+    .cs-ctaRow{
+      display:flex;
+      gap:10px;
+      padding: 0 14px 12px 14px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(255,255,255,.06);
+      margin-top: 2px;
+      padding-top: 12px;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-decoration:none;
+      font-size: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      transition: .15s ease;
+      font-weight: 800;
+      color: rgba(240,255,250,.92);
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn.primary{
+      background: rgba(0,255,140,.18);
+      border-color: rgba(0,255,140,.34);
+      color: rgba(240,255,250,.95);
+    }
+    .btn.ghost{
+      background: rgba(255,255,255,.04);
+      border-color: rgba(255,255,255,.10);
+      color: rgba(240,255,250,.90);
+    }
+    button:disabled{ opacity: .55; cursor:not-allowed; transform:none; }
+
+    .cs-content{ padding: 0 14px 14px 14px; }
+    .cs-sub{
+      padding: 12px 12px;
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.06);
+      background: rgba(0,0,0,.18);
+      margin-top: 10px;
+    }
+    .cs-sub h3{
+      margin: 2px 0 8px 0;
+      font-size: 13px;
+      letter-spacing:.2px;
+    }
+    .p{
+      margin: 8px 0;
+      color: rgba(240,255,250,.84);
+      font-size: 12.8px;
+    }
+    .muted{ color: var(--muted); }
+    .hr{ height:1px; background: rgba(255,255,255,.06); margin: 10px 0; }
+    ul{ margin: 8px 0 0 18px; padding:0; }
+    li{ margin: 6px 0; color: rgba(240,255,250,.86); font-size: 12.8px; }
+
+    /* Generator layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media(min-width: 920px){
+      .grid{ grid-template-columns: 1.15fr .85fr; }
+    }
+    .field{
+      display:flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label{
+      font-size: 12px;
+      color: rgba(240,255,250,.78);
+      font-weight: 800;
+    }
+    textarea, input, select{
+      width:100%;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      color: rgba(240,255,250,.92);
+      outline:none;
+    }
+    textarea{ min-height: 120px; resize: vertical; }
+    .actions{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .tip{
+      font-size: 12px;
+      color: rgba(240,255,250,.74);
+      padding: 10px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(0,255,140,.12);
+      background: rgba(0,255,140,.05);
+    }
+    .out{
+      width:100%;
+      min-height: 170px;
+      white-space: pre-wrap;
+    }
+    .pillRow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+    .pill{
+      font-size: 11px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: rgba(240,255,250,.84);
+      cursor: pointer;
+      user-select:none;
+    }
+    .pill:hover{ background: rgba(255,255,255,.06); }
+    .pill.active{
+      border-color: rgba(0,255,140,.32);
+      background: rgba(0,255,140,.10);
+      color: rgba(240,255,250,.92);
+    }
+
+    :target{ scroll-margin-top: 92px; }
+
+    footer{
+      margin: 22px 0 40px 0;
+      color: rgba(240,255,250,.62);
+      font-size: 12px;
+      text-align: center;
+    }
+    .fine{ opacity:.72; margin-top: 6px; }
+  </style>
+</head>
+
+<body>
+  <nav class="cs-nav" aria-label="Menu ConSySencI.A">
+    <div class="cs-nav__inner">
+      <div class="cs-nav__brand"><span class="dot"></span>ConSySencI.A</div>
+
+      <div class="cs-nav__chips">
+        <a class="chip" href="#sec-conversao">Texto → Imagem</a>
+        <a class="chip" href="#sec-gerador">Gerador</a>
+        <a class="chip" href="#sec-stack">IAs / Quando usar</a>
+        <a class="chip" href="#sec-qualidade">Qualidade</a>
+        <a class="chip" href="#sec-obje">Objeções</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="topHero">
+    <div class="wrap">
+      <div class="kicker">SISTEMA COGNITIVO — NÚCLEO DE IMAGEM (IA)</div>
+      <div class="h1">Conversão institucional de texto validado em visual operacional</div>
+      <p class="sub">Este núcleo consome exclusivamente textos já aprovados no Núcleo de Texto. O objetivo é gerar imagens utilizáveis — com consistência estética, controle e repetibilidade.</p>
+      <div class="ruleBar">
+        <span><b>Regra</b>: sem texto validado, não há imagem.</span><span>•</span>
+        <span><b>Saída</b>: Prompt Visual + Negativo + Parâmetros.</span><span>•</span>
+        <span><b>Controle</b>: presets + checklist + auditoria.</span>
+      </div>
+    </div>
+  </header>
+
+  <section id="sec-conversao" class="cs-section">
+    <details class="cs-details">
+      <summary class="cs-summary">
+        <span class="cs-summary__title"><span class="badge">Finalidade</span> Texto validado → Imagem institucional</span>
+        <span class="cs-summary__meta">Abrir conteúdo <span class="chev">⌄</span></span>
+      </summary>
+
+      <div class="cs-ctaRow">
+        <a class="btn ghost" href="#conv-estrutura">Entender estrutura</a>
+        <a class="btn primary" href="#sec-gerador">Ir para o gerador</a>
+      </div>
+
+      <div class="cs-content">
+        <div id="conv-estrutura" class="cs-sub">
+          <h3>Estrutura obrigatória (entrada mínima)</h3>
+          <ul>
+            <li><b>Texto final validado</b> (sem rascunhos).</li>
+            <li><b>Objetivo visual</b> (institucional / técnico / conceitual).</li>
+            <li><b>Nível de abstração</b> (realista / simbólico / técnico).</li>
+            <li><b>Uso</b> (capa, banner, card, ilustração técnica, identidade de produto).</li>
+            <li><b>Parâmetros</b> (aspect ratio, enquadramento, iluminação, materiais).</li>
+            <li><b>Negativo</b> (o que é proibido aparecer).</li>
+          </ul>
+          <div class="hr"></div>
+          <p class="p muted">A imagem não é “arte”. É <b>ativo visual institucional</b>. O sistema padroniza a estética para repetir em escala.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="sec-gerador" class="cs-section">
+    <details class="cs-details" open>
+      <summary class="cs-summary">
+        <span class="cs-summary__title"><span class="badge">Operação</span> Gerador de Prompt Visual</span>
+        <span class="cs-summary__meta">Abrir conteúdo <span class="chev">⌄</span></span>
+      </summary>
+
+      <div class="cs-ctaRow">
+        <a class="btn ghost" href="#gen-estrutura">Entender estrutura</a>
+        <a class="btn primary" href="#gen-executar">Gerador</a>
+      </div>
+
+      <div class="cs-content">
+        <div id="gen-estrutura" class="cs-sub">
+          <h3>O que este gerador entrega</h3>
+          <ul>
+            <li><b>Prompt principal</b> (cena + estilo institucional + material + luz).</li>
+            <li><b>Negative prompt</b> (tudo que deve ser evitado).</li>
+            <li><b>Parâmetros</b> (aspect ratio + notas específicas por IA).</li>
+            <li><b>Checklist</b> para repetir padrão de saída.</li>
+          </ul>
+        </div>
+
+        <div id="gen-executar" class="cs-sub">
+          <h3>Gerar prompt (completo)</h3>
+
+          <div class="grid">
+            <div class="field">
+              <label for="txt">Texto validado (entrada)</label>
+              <textarea id="txt" placeholder="Cole aqui o texto final aprovado no Núcleo de Texto."></textarea>
+
+              <label for="obj" style="margin-top:10px;">Objetivo visual (uso)</label>
+              <select id="obj">
+                <option value="Capa/hero institucional">Capa/hero institucional</option>
+                <option value="Card de produto (180x250)">Card de produto (180x250)</option>
+                <option value="Banner (960x200)">Banner (960x200)</option>
+                <option value="Ilustração técnica">Ilustração técnica</option>
+                <option value="Conceito visual do sistema">Conceito visual do sistema</option>
+              </select>
+
+              <div class="pillRow" id="usePills">
+                <div class="pill active" data-ar="16:9">16:9</div>
+                <div class="pill" data-ar="1:1">1:1</div>
+                <div class="pill" data-ar="4:5">4:5</div>
+                <div class="pill" data-ar="9:16">9:16</div>
+                <div class="pill" data-ar="Custom">Custom</div>
+              </div>
+
+              <div class="field" style="margin-top:10px;">
+                <label for="ar">Aspect ratio</label>
+                <input id="ar" value="16:9" placeholder="Ex.: 16:9, 4:5, 9:16, 1:1"/>
+              </div>
+
+              <div class="field" style="margin-top:10px;">
+                <label for="neg">Proibições (negativo) — opcional</label>
+                <textarea id="neg" placeholder="Ex.: texto na imagem, logos, marcas, pessoas, ruído, baixa resolução, bordas, molduras, watermark."></textarea>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="ia">IA de imagem</label>
+              <select id="ia">
+                <option value="DALL·E">DALL·E</option>
+                <option value="Midjourney">Midjourney</option>
+                <option value="Stable Diffusion">Stable Diffusion</option>
+                <option value="Leonardo">Leonardo</option>
+              </select>
+
+              <label for="abs" style="margin-top:10px;">Nível de abstração</label>
+              <select id="abs">
+                <option value="Institucional realista">Institucional realista</option>
+                <option value="Conceitual simbólico">Conceitual simbólico</option>
+                <option value="Técnico minimal">Técnico minimal</option>
+              </select>
+
+              <label for="preset" style="margin-top:10px;">Preset visual (ConSySencI.A)</label>
+              <select id="preset">
+                <option value="Dark Tech + Neon Verde (padrão)">Dark Tech + Neon Verde (padrão)</option>
+                <option value="Cinemático minimal (alto contraste)">Cinemático minimal (alto contraste)</option>
+                <option value="Diagramático técnico (limpo)">Diagramático técnico (limpo)</option>
+              </select>
+
+              <div class="tip" style="margin-top:10px;">
+                <b>Padrão ConSySencI.A</b><br/>
+                fundo escuro • iluminação controlada • materiais high-tech • neon verde discreto • sem texto • sem humanos (quando for “núcleo/sistema”).
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn primary" type="button" onclick="buildPrompt()">Gerar prompt</button>
+            <button class="btn ghost" type="button" onclick="copyOut('out')">Copiar</button>
+            <button class="btn ghost" type="button" onclick="downloadOut('out','consysencia-prompt-imagem.txt')">Baixar</button>
+            <button class="btn ghost" type="button" onclick="clearAll()">Limpar</button>
+          </div>
+
+          <div class="field" style="margin-top:10px;">
+            <label for="out">Prompt gerado (pronto para colar)</label>
+            <textarea id="out" class="out" placeholder="O prompt final aparecerá aqui."></textarea>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="sec-stack" class="cs-section">
+    <details class="cs-details">
+      <summary class="cs-summary">
+        <span class="cs-summary__title"><span class="badge">Referência</span> IAs de imagem — quando usar</span>
+        <span class="cs-summary__meta">Abrir conteúdo <span class="chev">⌄</span></span>
+      </summary>
+
+      <div class="cs-content">
+        <div class="cs-sub">
+          <h3>Mapa rápido</h3>
+          <ul>
+            <li><b>DALL·E</b>: velocidade + consistência, ótimo para ativos de produto.</li>
+            <li><b>Midjourney</b>: estética forte e cinematic, bom para conceito visual.</li>
+            <li><b>Stable Diffusion</b>: controle técnico (parâmetros, modelos, repetição).</li>
+            <li><b>Leonardo</b>: presets e variações rápidas com boa estética.</li>
+          </ul>
+          <p class="p muted">Regra: escolha pela finalidade e repetibilidade, não por “qual é mais bonita”.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="sec-qualidade" class="cs-section">
+    <details class="cs-details">
+      <summary class="cs-summary">
+        <span class="cs-summary__title"><span class="badge">Controle</span> Checklist de qualidade (antes de publicar)</span>
+        <span class="cs-summary__meta">Abrir conteúdo <span class="chev">⌄</span></span>
+      </summary>
+
+      <div class="cs-content">
+        <div class="cs-sub">
+          <h3>Checklist</h3>
+          <ul>
+            <li>Sem texto/logos/watermark.</li>
+            <li>Sem bordas, molduras ou “enquadramento preto”.</li>
+            <li>Iluminação coerente (não “lavada”, não estourada).</li>
+            <li>Materiais high-tech (quando for ConSySencI.A).</li>
+            <li>Neon verde discreto (ponto de energia, não “tema festa”).</li>
+            <li>Resolução adequada ao uso (180x250 / 960x200 etc.).</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="sec-obje" class="cs-section">
+    <details class="cs-details">
+      <summary class="cs-summary">
+        <span class="cs-summary__title"><span class="badge">Suporte</span> Objeções (respostas operacionais)</span>
+        <span class="cs-summary__meta">Abrir conteúdo <span class="chev">⌄</span></span>
+      </summary>
+
+      <div class="cs-content">
+        <div class="cs-sub">
+          <h3>Objeções comuns</h3>
+          <ul>
+            <li><b>“Ficou genérico”</b> → faltou objetivo + preset + parâmetros.</li>
+            <li><b>“Sai diferente toda vez”</b> → fixe aspect ratio + preset + negativo.</li>
+            <li><b>“Apareceu texto”</b> → inclua “no text, no letters, no watermark” no negativo.</li>
+            <li><b>“Bordas pretas”</b> → especifique “no frame, no border, full bleed”.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <footer class="wrap">
+    <div>© ConSySencI.A — Todos os direitos reservados</div>
+    <div class="fine">Sistema Cognitivo Unificado • Núcleo de Imagem (IA)</div>
+  </footer>
+
+  <script>
+    (function(){
+      function openDetailsForHash(){
+        const hash = window.location.hash;
+        if(!hash) return;
+        const el = document.querySelector(hash);
+        if(!el) return;
+        const details = el.closest('details');
+        if(details && !details.open) details.open = true;
+        setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'start'}), 60);
+      }
+      window.addEventListener('hashc
